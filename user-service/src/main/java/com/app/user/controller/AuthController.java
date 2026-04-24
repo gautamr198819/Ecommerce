@@ -1,0 +1,41 @@
+package com.app.user.controller;
+
+import com.app.user.dto.AuthRequest;
+import com.app.user.dto.AuthResponse;
+import com.app.user.dto.UserRequest;
+import com.app.user.dto.UserResponse;
+import com.app.user.service.UserService;
+import jakarta.validation.Valid;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/auth")
+public class AuthController {
+
+    private final AuthenticationManager authenticationManager;
+    private final UserService userService;
+
+    public AuthController(AuthenticationManager authenticationManager, UserService userService) {
+        this.authenticationManager = authenticationManager;
+        this.userService = userService;
+    }
+
+    @PostMapping("/register")
+    public UserResponse register(@Valid @RequestBody UserRequest request) {
+        return userService.createUser(request);
+    }
+
+    @PostMapping("/login")
+    public AuthResponse login(@Valid @RequestBody AuthRequest request) {
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+        );
+        return userService.generateToken(request.getUsername());
+    }
+}
+
